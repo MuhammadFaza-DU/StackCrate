@@ -1,151 +1,57 @@
-# StackCrate — Video Asset Aggregator
+<p align="center">
+  <img src="public/favicon.svg" width="64" height="64" alt="">
+</p>
+<h1 align="center">StackCrate</h1>
+<p align="center">Find audio and video assets for your next edit.</p>
 
-A public web aggregator for video-editing assets (audio + video). Browse, search, preview, and download curated creative assets — all free, no sign-up required to explore.
+<p align="center">
+  <a href="https://stack-crate.vercel.app/explore"><strong>Open StackCrate</strong></a> ·
+  <a href="#run-locally">Run locally</a>
+</p>
 
-StackCrate centralizes video-editing assets that editors currently have to hunt for across Pexels, Coverr, Freesound, and similar sites, into one categorized, searchable catalog.
+<p align="center">
+  <a href="https://stack-crate.vercel.app/explore"><img src="docs/media/readme-catalog.webp" width="820" alt="StackCrate's public catalog shows category filters above a grid of video and audio assets."></a><br>
+  <sub>Public catalog in Indonesian, captured on November 15, 2026.</sub>
+</p>
 
-## Live Demo
+**Demo status (November 27, 2026):** The page opens, but the hosted catalog
+could not load its assets during verification.
 
-**Production:** [https://stack-crate.vercel.app](https://stack-crate.vercel.app)
+## How the catalog works
 
-## Features
+The catalog is designed for browsing intros, outros, overlays, sound effects,
+music, and stock video. Search or filter by category, then open an asset to
+preview or download it without an account. Sign in to save favorites. The admin
+workspace handles uploads, publishing, and category management.
 
-**Public (no login needed to explore):**
-- Categorized asset catalog with card grid (thumbnail, title, category, type)
-- Search by title, tag, or description (Postgres full-text search)
-- Category filter and sorting (newest, most downloaded, most viewed, alphabetical)
-- In-browser preview for audio and video
-- Homepage hero with featured asset, stats, and latest-assets grid
+The frontend uses Next.js, React, and TypeScript. Supabase provides the
+database and authentication. Cloudflare R2 stores the media.
 
-**Authenticated users (Google sign-in):**
-- Free asset downloads (rate-limited to 10 per IP per hour)
-- Favorites library persisted in the database
+## Run locally
 
-**Admin:**
-- Upload assets with drag-and-drop (browser → R2 presigned URL)
-- Manage assets (edit metadata, publish/draft, feature, delete)
-- Manage categories
-- Dashboard with catalog stats
+You need Node.js 22 or newer, npm, a Supabase project, and a Cloudflare R2 bucket
+with credentials that can read and write objects.
 
-**Platform:**
-- Dark mode default with light-mode toggle
-- Fully responsive (desktop, tablet, mobile)
-- Indonesian + English localization (`id` / `en`)
-- PWA-ready (manifest + service worker)
+1. Install dependencies with `npm ci`.
+2. Copy [`.env.example`](.env.example) to `.env.local`, then fill in the
+   Supabase and R2 settings for your own projects.
+3. Apply the SQL files in [`supabase/migrations/`](supabase/migrations/) in
+   filename order (`000`, `001`, `002`).
+4. Run `npm run dev` and open [localhost:3000](http://localhost:3000).
 
-## Tech Stack
+Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` among the
+required settings are for the browser. Keep `SUPABASE_SERVICE_ROLE_KEY` and
+the R2 credentials on the server, and do not commit `.env.local`.
 
-| Layer | Technology |
-| ----- | ---------- |
-| Framework | Next.js 16 (App Router) · React 19 · TypeScript 5 |
-| Styling | Tailwind CSS 4 · shadcn/ui |
-| Database & Auth | Supabase (Postgres + Auth) |
-| Storage | Cloudflare R2 (S3-compatible) |
-| Motion & Icons | Framer Motion · lucide-react |
-| Testing | Vitest · Playwright |
-| Deployment | Vercel |
+## Development
 
-> Note: this project uses Next.js 16 — check `node_modules/next/dist/docs/` before writing code, as APIs, conventions, and file structure may differ from older versions.
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Build the Next.js app for production. |
+| `npm start` | Serve a production build. |
+| `npm run lint` | Run ESLint. |
+| `npm test` | Run Vitest unit tests. |
+| `npm run test:e2e` | Run Playwright end-to-end tests. |
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js **>= 22**
-- A Supabase project (database schema in `supabase/migrations/`)
-- A Cloudflare R2 bucket and API token (Object Read & Write)
-
-### Setup
-
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Configure environment variables
-cp .env.example .env.local
-# Fill in .env.local with your Supabase + R2 credentials
-
-# 3. Run the database migrations in your Supabase SQL editor (in order):
-#    supabase/migrations/000_*.sql → 001_*.sql → 002_*.sql
-
-# 4. Start the dev server
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-### Scripts
-
-| Command | Description |
-| ------- | ----------- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Production build |
-| `npm start` | Serve the production build |
-| `npm run lint` | Run ESLint |
-| `npm test` | Run Vitest unit tests (watch mode: `npm run test:watch`) |
-| `npm run test:e2e` | Run Playwright end-to-end tests |
-
-## Environment Variables
-
-All variables are documented in `.env.example`. At a minimum you need:
-
-| Variable | Description |
-| -------- | ----------- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon key (client-side) |
-| `SUPABASE_URL` | Supabase project URL (server-side) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Service role key — server-only, never expose it with `NEXT_PUBLIC_` |
-| `R2_ACCOUNT_ID` | Cloudflare R2 account ID |
-| `R2_ACCESS_KEY_ID` | R2 API token access key ID |
-| `R2_SECRET_ACCESS_KEY` | R2 API token secret |
-| `R2_BUCKET_NAME` | R2 bucket name |
-
-Optional: `NEXT_PUBLIC_SITE_URL` to override the canonical origin for metadata/OG (on Vercel it falls back to `VERCEL_PROJECT_PRODUCTION_URL` automatically).
-
-## Project Structure
-
-```
-src/
-  app/            # App Router pages + API routes
-    api/          #   REST API (assets, categories, favorites, stats, auth, ...)
-    assets/       #   Asset detail page
-    explore/      #   Explore/catalog page
-    favorites/    #   Favorites page
-    admin/        #   Admin dashboard
-  components/
-    ui/           #   Base UI primitives (button, card, input, toast, ...)
-    layout/       #   Header, footer, hero, ambient background
-    assets/       #   AssetCard, AssetGrid, SortTabs, FeaturedCard, ...
-    categories/   #   CategoryNav
-    i18n/         #   LocaleProvider, LocaleSwitcher
-  i18n/
-    dictionaries/ #   id.ts / en.ts translation strings
-    config.ts     #   Supported locales & locale resolution
-  lib/            # Supabase clients, auth, R2 presigned, rate limiting, utils
-supabase/
-  migrations/     # SQL migrations (run in order)
-tests/
-  unit/           # Vitest unit tests
-scripts/          # Maintenance utilities
-```
-
-## API Overview
-
-| Endpoint | Description |
-| -------- | ----------- |
-| `GET /api/assets` | List assets (limit, category, sort) |
-| `GET /api/assets/[id]` | Single asset |
-| `GET /api/assets/[id]/download` | Get presigned download URL (auth + rate limit) |
-| `GET /api/assets/[id]/thumbnail` | Video thumbnail |
-| `GET /api/categories` | List categories |
-| `GET /api/favorites` | User favorites (auth) |
-| `GET /api/stats` | Homepage stats |
-| `GET /api/manifest` | PWA manifest |
-
-## Deployment
-
-Deployed on **Vercel**. Push to the `main` branch to trigger an automatic deployment; the required environment variables are configured in the Vercel project settings.
-
-## License
-
-MIT
+The app and API routes live in [`src/app/`](src/app/), shared components in
+[`src/components/`](src/components/), and tests in [`tests/`](tests/).
